@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alternative Trust | Magazin Online cu Coș și Plată</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f7f9fc;
+            color: #1e293b;
+        }
+
+        /* Header + Navigation */
+        .header {
+            background: #0f172a;
+            color: white;
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo h1 {
+            font-size: 1.6rem;
+            letter-spacing: 1px;
+        }
+        .logo p {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+        .nav-links a {
+            color: #e2e8f0;
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+        .nav-links a:hover {
+            color: #facc15;
+        }
+
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+            background: #1e293b;
+            padding: 8px 16px;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        .cart-icon:hover {
+            background: #facc15;
+            color: #0f172a;
+        }
+        .cart-count {
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        /* Hero */
+        .hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            text-align: center;
+            padding: 3rem 2rem;
+        }
+        .hero h2 {
+            font-size: 2.5rem;
+        }
+
+        /* Produse grid */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .produse-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .produs-card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            transition: 0.2s;
+            text-align: center;
+        }
+        .produs-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 30px -10px rgba(0,0,0,0.1);
+        }
+        .produs-emoji {
+            font-size: 3.5rem;
+        }
+        .pret {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #0f172a;
+            margin: 0.5rem 0;
+        }
+        .btn-add {
+            background: #0f172a;
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 0.5rem;
+            transition: 0.2s;
+            width: 100%;
+        }
+        .btn-add:hover {
+            background: #facc15;
+            color: #0f172a;
+        }
+
+        /* Sidebar cos */
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            right: -450px;
+            width: 450px;
+            height: 100%;
+            background: white;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.2);
+            z-index: 1000;
+            transition: 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+        }
+        .cart-overlay.open {
+            right: 0;
+        }
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 1rem;
+        }
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            margin: 1rem 0;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #eef2ff;
+        }
+        .cart-total {
+            font-size: 1.4rem;
+            font-weight: bold;
+            border-top: 2px solid #e2e8f0;
+            padding-top: 1rem;
+            margin-top: 1rem;
+        }
+        .checkout-btn {
+            background: #0f172a;
+            color: white;
+            padding: 1rem;
+            border: none;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+        .close-cart {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+
+        /* Modal plata */
+        .modal-plata {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1100;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .modal-plata.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 32px;
+            max-width: 500px;
+            width: 90%;
+            padding: 2rem;
+            text-align: center;
+        }
+        .metode-plata {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        .metoda {
+            border: 2px solid #e2e8f0;
+            border-radius: 60px;
+            padding: 0.8rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: 0.2s;
+        }
+        .metoda.selected {
+            border-color: #facc15;
+            background: #fef9e3;
+        }
+        .plateste-btn {
+            background: #22c55e;
+            color: white;
+            padding: 1rem;
+            border: none;
+            border-radius: 40px;
+            font-weight: bold;
+            width: 100%;
+            cursor: pointer;
+        }
+        footer {
+            background: #0f172a;
+            color: #94a3b8;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+        @media (max-width: 700px) {
+            .cart-overlay { width: 100%; right: -100%; }
+            .nav-container { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="nav-container">
+        <div class="logo">
+            <h1>ALTERNATIVE TRUST</h1>
+            <p>Magazin online & comerț amănunțit • București</p>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#" id="homeLink">Acasă</a></li>
+            <li><a href="#produse">Produse</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <div class="cart-icon" id="cartIcon">
+            🛒 Coș <span class="cart-count" id="cartCount">0</span>
+        </div>
+    </div>
+</div>
+
+<section class="hero">
+    <h2>✨ Cumpără inteligent, primești acasă ✨</h2>
+    <p>Adaugă în coș, alege metoda de plată preferată – livrare rapidă în București.</p>
+</section>
+
+<section id="produse">
+    <div class="container">
+        <h2>📦 Produsele noastre</h2>
+        <div class="produse-grid" id="produseGrid"></div>
+    </div>
+</section>
+
+<section id="contact" style="background: #eef2ff; margin-top: 2rem;">
+    <div class="container">
+        <h2>📞 Contact rapid</h2>
+        <p><strong>📍 Strada Industriei 12, Sector 3, București</strong> | 📞 0722 123 456 | ✉️ comenzi@alternativetrust.ro</p>
+        <p>Program L-V 09-19, S 10-15</p>
+    </div>
+</section>
+
+<footer>
+    <p>© 2025 Alternative Trust – Magazin online cu plată sigură. Prețuri finale TVA inclus.</p>
+</footer>
+
+<!-- Sidebar cos -->
+<div id="cartSidebar" class="cart-overlay">
+    <div class="cart-header">
+        <h3>🛍️ Coșul tău</h3>
+        <button class="close-cart" id="closeCartBtn">✖ Închide</button>
+    </div>
+    <div id="cartItemsList" class="cart-items"></div>
+    <div class="cart-total" id="cartTotal">Total: 0 LEI</div>
+    <button id="checkoutButton" class="checkout-btn">💰 Finalizează comanda</button>
+</div>
+
+<!-- Modal metode plata -->
+<div id="modalPlata" class="modal-plata">
+    <div class="modal-content">
+        <h3>💳 Alege metoda de plată</h3>
+        <div class="metode-plata" id="metodeList">
+            <div class="metoda" data-metoda="card">💳 Card bancar (Visa/Mastercard) – procesare instant</div>
+            <div class="metoda" data-metoda="ramburs">🚚 Ramburs – plătești la livrare</div>
+            <div class="metoda" data-metoda="transfer">🏦 Transfer bancar – 2% reducere la următoarea comandă</div>
+            <div class="metoda" data-metoda="applepay">📱 Apple Pay / Google Pay</div>
+        </div>
+        <button id="confirmPlataBtn" class="plateste-btn">✅ Confirmă plata & plasează comanda</button>
+        <button id="closeModalBtn" style="margin-top: 1rem; background: #64748b; color:white; border:none; padding:0.5rem; border-radius:30px;">Anulează</button>
+    </div>
+</div>
+
+<script>
+    // CATALOG PRODUSE
+    const produse = [
+        { id: 1, nume: "Espressor Deluxe", pret: 329, emoji: "☕", desc: "Presiune 15 bar" },
+        { id: 2, nume: "Aspirator Robot", pret: 649, emoji: "🧹", desc: "Navigație smart" },
+        { id: 3, nume: "Boxă Bluetooth", pret: 149, emoji: "🔊", desc: "30W, rezistentă apă" },
+        { id: 4, nume: "Set vase ceramică", pret: 189, emoji: "🍽️", desc: "6 persoane" },
+        { id: 5, nume: "Trotinetă electrică", pret: 1199, emoji: "🛴", desc: "Autonomie 30km" },
+        { id: 6, nume: "Ceas inteligent", pret: 279, emoji: "⌚", desc: "GPS, monitorizare sport" },
+        { id: 7, nume: "Fierbător electric", pret: 99, emoji: "💧", desc: "1.7L, inox" },
+        { id: 8, nume: "Set jucării educative", pret: 129, emoji: "🧩", desc: "150 piese" }
+    ];
+
+    let cart = []; // { id, nume, pret, cantitate }
+
+    // Helper: salvează localStorage
+    function saveCart() {
+        localStorage.setItem('cartAltTrust', JSON.stringify(cart));
+        updateCartUI();
+    }
+
+    function loadCart() {
+        const saved = localStorage.getItem('cartAltTrust');
+        if(saved) {
+            cart = JSON.parse(saved);
+        } else {
+            cart = [];
+        }
+        updateCartUI();
+    }
+
+    function addToCart(product) {
+        const existing = cart.find(item => item.id === product.id);
+        if(existing) {
+            existing.cantitate++;
+        } else {
+            cart.push({ ...product, cantitate: 1 });
+        }
+        saveCart();
+        showToast(`✅ ${product.nume} adăugat în coș`);
+    }
+
+    function removeFromCart(id) {
+        const index = cart.findIndex(item => item.id === id);
+        if(index !== -1) {
+            if(cart[index].cantitate > 1) {
+                cart[index].cantitate--;
+            } else {
+                cart.splice(index,1);
+            }
+            saveCart();
+        }
+    }
+
+    function updateCartUI() {
+        const cartCountSpan = document.getElementById('cartCount');
+        const totalItems = cart.reduce((sum, item) => sum + item.cantitate, 0);
+        if(cartCountSpan) cartCountSpan.innerText = totalItems;
+
+        const cartItemsContainer = document.getElementById('cartItemsList');
+        const cartTotalSpan = document.getElementById('cartTotal');
+        if(!cartItemsContainer) return;
+
+        if(cart.length === 0) {
+            cartItemsContainer.innerHTML = '<p style="text-align:center;">Coșul este gol. Adaugă produse.</p>';
+            cartTotalSpan.innerText = 'Total: 0 LEI';
+            return;
+        }
+
+        let html = '';
+        let total = 0;
+        cart.forEach(item => {
+            const subtotal = item.pret * item.cantitate;
+            total += subtotal;
+            html += `
+                <div class="cart-item">
+                    <div><strong>${item.nume}</strong> x ${item.cantitate}<br>${item.pret} LEI/buc</div>
+                    <div>${subtotal} LEI <button style="margin-left:8px; background:#ef4444; border:none; border-radius:20px; padding:4px 10px; color:white; cursor:pointer;" onclick="removeFromCart(${item.id})">−</button></div>
+                </div>
+            `;
+        });
+        cartItemsContainer.innerHTML = html;
+        cartTotalSpan.innerText = `Total: ${total} LEI`;
+    }
+
+    function showToast(msg) {
+        let toast = document.getElementById('dynamicToast');
+        if(!toast) {
+            toast = document.createElement('div');
+            toast.id = 'dynamicToast';
+            toast.style.position = 'fixed';
+            toast.style.bottom = '20px';
+            toast.style.left = '20px';
+            toast.style.backgroundColor = '#0f172a';
+            toast.style.color = '#facc15';
+            toast.style.padding = '12px 20px';
+            toast.style.borderRadius = '40px';
+            toast.style.zIndex = '1200';
+            toast.style.fontWeight = 'bold';
+            document.body.appendChild(toast);
+        }
+        toast.innerText = msg;
+        toast.style.opacity = '1';
+        setTimeout(() => { toast.style.opacity = '0'; }, 2000);
+    }
+
+    // Randare produse in grid
+    function renderProduse() {
+        const grid = document.getElementById('produseGrid');
+        if(!grid) return;
+        grid.innerHTML = '';
+        produse.forEach(prod => {
+            const card = document.createElement('div');
+            card.className = 'produs-card';
+            card.innerHTML = `
+                <div class="produs-emoji">${prod.emoji}</div>
+                <h3>${prod.nume}</h3>
+                <p>${prod.desc}</p>
+                <div class="pret">${prod.pret} LEI</div>
+                <button class="btn-add" data-id="${prod.id}">➕ Adaugă în coș</button>
+            `;
+            grid.appendChild(card);
+        });
+        document.querySelectorAll('.btn-add').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(btn.getAttribute('data-id'));
+                const produsGasit = produse.find(p => p.id === id);
+                if(produsGasit) addToCart(produsGasit);
+            });
+        });
+    }
+
+    // COS SIDEBAR + MODAL PLATA
+    const cartSidebar = document.getElementById('cartSidebar');
+    const cartIconBtn = document.getElementById('cartIcon');
+    const closeCartBtn = document.getElementById('closeCartBtn');
+    const checkoutBtn = document.getElementById('checkoutButton');
+    const modalPlata = document.getElementById('modalPlata');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const confirmPlata = document.getElementById('confirmPlataBtn');
+
+    let selectedMetoda = 'card'; // default
+
+    cartIconBtn?.addEventListener('click', () => {
+        cartSidebar.classList.add('open');
+    });
+    closeCartBtn?.addEventListener('click', () => {
+        cartSidebar.classList.remove('open');
+    });
+    checkoutBtn?.addEventListener('click', () => {
+        if(cart.length === 0) {
+            showToast('Coșul este gol! Adaugă produse.');
+            return;
+        }
+        cartSidebar.classList.remove('open');
+        modalPlata.classList.add('active');
+        // selectie metode
+        document.querySelectorAll('.metoda').forEach(met => {
+            met.addEventListener('click', function() {
+                document.querySelectorAll('.metoda').forEach(m => m.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedMetoda = this.getAttribute('data-metoda');
+            });
+        });
+        // default select card
+        document.querySelector('.metoda[data-metoda="card"]')?.classList.add('selected');
+        selectedMetoda = 'card';
+    });
+
+    function finalizareComanda() {
+        if(cart.length === 0) {
+            showToast('Coș gol, nu poți plasa comanda.');
+            modalPlata.classList.remove('active');
+            return;
+        }
+        const totalComanda = cart.reduce((sum, i) => sum + (i.pret * i.cantitate), 0);
+        let mesajPlata = '';
+        switch(selectedMetoda) {
+            case 'card': mesajPlata = '💳 Card bancar - veți fi redirecționat către gateway de plată securizat.'; break;
+            case 'ramburs': mesajPlata = '🚚 Ramburs - plătiți cash la livrare.'; break;
+            case 'transfer': mesajPlata = '🏦 Transfer bancar - detalii cont trimise prin email.'; break;
+            case 'applepay': mesajPlata = '📱 Apple Pay / Google Pay - disponibil pe mobil.'; break;
+            default: mesajPlata = 'Plată confirmată.';
+        }
+        // construim comanda
+        const detaliiProduse = cart.map(p => `${p.nume} x${p.cantitate} = ${p.pret * p.cantitate} LEI`).join('\n');
+        alert(`✅ Comandă plasată cu succes!\n\nTotal: ${totalComanda} LEI\nMetodă: ${mesajPlata}\n\nProduse:\n${detaliiProduse}\n\nUn reprezentant Alternative Trust te va contacta în 30 min pentru confirmare.`);
+        
+        // Golim cosul dupa comanda
+        cart = [];
+        saveCart();
+        modalPlata.classList.remove('active');
+        cartSidebar.classList.remove('open');
+        showToast('Comanda ta a fost înregistrată! Vei primi confirmare.');
+    }
+
+    confirmPlata?.addEventListener('click', finalizareComanda);
+    closeModalBtn?.addEventListener('click', () => {
+        modalPlata.classList.remove('active');
+    });
+    // inchide modal daca dai click afara
+    window.addEventListener('click', (e) => {
+        if(e.target === modalPlata) modalPlata.classList.remove('active');
+    });
+
+    // navigare smooth acasa
+    document.getElementById('homeLink')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    renderProduse();
+    loadCart();
+    // Expune functia removeFromCart global pentru butoanele dinamic
+    window.removeFromCart = removeFromCart;
+</script>
+</body>
+</html>
